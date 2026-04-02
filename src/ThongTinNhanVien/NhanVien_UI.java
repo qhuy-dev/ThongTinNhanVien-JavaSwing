@@ -193,9 +193,138 @@ public class NhanVien_UI extends JFrame implements ActionListener
     public void actionPerformed(ActionEvent e)
     {
         Object src = e.getSource();
-        if(src == btnXoaTrang)
+        if (src == btnXoaTrang)
         {
+            txtMaNV.setText("");
+            txtHo.setText("");
+            txtTen.setText("");
+            txtTuoi.setText("");
+            txtTienLuong.setText("");
+            cmbPhongBan.setSelectedIndex(0);
+            txtMaNV.requestFocus();
+        }
+        if (src == btnThem)
+        {
+            String ma = txtMaNV.getText().trim();
+            if (ma.isEmpty())
+            {
+                JOptionPane.showMessageDialog(this, "Mã nhân viên không được rỗng", "Lỗi", JOptionPane.ERROR_MESSAGE);
+                txtMaNV.requestFocus();
+                return;
+            }
+            try
+            {
+                int tuoi = Integer.parseInt(txtTuoi.getText().trim());
+                if (tuoi < 18 || tuoi > 60)
+                {
+                    JOptionPane.showMessageDialog(this, "Tuổi phải từ 18 đến 60", "Lỗi", JOptionPane.ERROR_MESSAGE);
+                    txtTuoi.requestFocus();
+                    return;
+                }
+                double luong = Double.parseDouble(txtTienLuong.getText().trim());
+                if (luong <= 0)
+                {
+                    JOptionPane.showMessageDialog(this, "Tiền lương phải lớn hơn 0");
+                    txtTienLuong.requestFocus();
+                    return;
+                }
 
+                String phongBan = cmbPhongBan.getSelectedItem().toString();
+
+                NhanVien nv = new NhanVien(
+                        ma, txtHo.getText().trim(), txtTen.getText().trim(),
+                        phongBan, tuoi, luong
+                );
+
+                if (qlNV.themNhanVien(nv))
+                {
+                    tableModel.addRow(new Object[]{
+                            nv.getMaNV(), nv.getHo(), nv.getTen(),
+                            nv.getTuoi(), df.format(nv.getLuong()), nv.getPhongBan()
+                    });
+                    btnXoaTrang.doClick();
+                } else
+                {
+                    JOptionPane.showMessageDialog(this, "Trùng mã nhân viên!", "Lỗi", JOptionPane.ERROR_MESSAGE);
+                    txtMaNV.selectAll();
+                    txtMaNV.requestFocus();
+                }
+            } catch (Exception ex)
+            {
+                JOptionPane.showMessageDialog(this, "Tuổi và Luơng phải là số!", "Lỗi", JOptionPane.ERROR_MESSAGE);
+            }
+        }
+        if (src == btnXoa)
+        {
+            int row = table.getSelectedRow();
+            if (row != -1)
+            {
+                int confirm = JOptionPane.showConfirmDialog(this, "Chắc chắn xóa nhân viên này?", "Cảnh báo", JOptionPane.YES_NO_OPTION);
+                if (confirm == JOptionPane.YES_OPTION)
+                {
+                    tableModel.removeRow(row);
+                    qlNV.xoaNhanVien(row);
+                }
+
+            } else
+            {
+                JOptionPane.showMessageDialog(this, "Vui lòng chọn 1 dòng trên bảng để xóa", "Lỗi", JOptionPane.ERROR_MESSAGE);
+            }
+        }
+        if (src == btnTim)
+        {
+            String maTimKiem = txtTimKiem.getText().trim();
+
+            tableModel.setRowCount(0);
+
+            if (maTimKiem.isEmpty())
+            {
+                for (NhanVien nv : qlNV.getListNV())
+                {
+                    tableModel.addRow(new Object[]{
+                            nv.getMaNV(), nv.getHo(), nv.getTen(),
+                            nv.getTuoi(), df.format(nv.getLuong()), nv.getPhongBan()
+                    });
+                }
+            }
+            else
+            {
+                int index = qlNV.timNhanVienTheoMa(maTimKiem);
+
+                if (index != -1)
+                {
+                    NhanVien nv = qlNV.getListNV().get(index);
+                    tableModel.addRow(new Object[]{
+                            nv.getMaNV(), nv.getHo(), nv.getTen(),
+                            nv.getTuoi(), df.format(nv.getLuong()), nv.getPhongBan()
+                    });
+                }
+                else
+                {
+                    JOptionPane.showMessageDialog(this,
+                            "Không tìm thấy nhân viên có mã: " + maTimKiem,
+                            "Thông báo", JOptionPane.INFORMATION_MESSAGE);
+
+                    for (NhanVien nv : qlNV.getListNV())
+                    {
+                        tableModel.addRow(new Object[]{
+                                nv.getMaNV(), nv.getHo(), nv.getTen(),
+                                nv.getTuoi(), df.format(nv.getLuong()), nv.getPhongBan()
+                        });
+                    }
+                }
+            }
+        }
+        if (src == btnLuu)
+        {
+            if (fileDao.ghiFile(qlNV.getListNV(), FILE_PATH))
+            {
+                JOptionPane.showMessageDialog(this, "Lưu dữ liệu thành công", "Thông báo", JOptionPane.INFORMATION_MESSAGE);
+            }
+            else
+            {
+                JOptionPane.showMessageDialog(this, "Lỗi lưu file", "Lỗi", JOptionPane.ERROR_MESSAGE);
+            }
         }
     }
 

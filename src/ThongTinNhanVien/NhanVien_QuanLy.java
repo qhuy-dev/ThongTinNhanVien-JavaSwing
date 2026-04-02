@@ -37,4 +37,9 @@ public class NhanVien_QuanLy
         }
         return -1;
     }
+
+    public ArrayList<NhanVien> getListNV()
+    {
+        return listNV;
+    }
 }
